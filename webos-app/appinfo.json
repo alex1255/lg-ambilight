@@ -1,0 +1,17 @@
+{
+  "id": "org.webosbrew.lg-hue-sync",
+  "version": "1.5.1",
+  "vendor": "LG Ambilight \u00b7 based on Adeze",
+  "type": "web",
+  "main": "index.html",
+  "title": "LG Ambilight",
+  "icon": "icon80.png",
+  "largeIcon": "icon130.png",
+  "iconColor": "#6366f1",
+  "resolution": "1920x1080",
+  "uiRevision": "2",
+  "appDescription": "Apple TV HDMI ambient lighting with direct WLED output",
+  "requiredPermissions": [
+    "all"
+  ]
+}
