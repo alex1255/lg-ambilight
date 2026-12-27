@@ -1043,13 +1043,13 @@ fn preview_response(status: StatusCode, body: impl Serialize) -> Response {
         .into_response()
 }
 
-/// Request a bounded thumbnail from the existing HDMI capture pipeline.
+/// Request a bounded thumbnail from the existing video capture pipeline.
 #[utoipa::path(
     get, path = "/api/preview/frame", tag = "LG Hue Sync",
     responses(
         (status = 200, description = "Recent captured RGB thumbnail; not cached", body = PreviewFrame),
         (status = 202, description = "Waiting for the capture loop to publish a frame", body = ErrorResponse),
-        (status = 409, description = "HDMI hardware capture is not running", body = ErrorResponse)
+        (status = 409, description = "HDMI or Live TV capture is not running", body = ErrorResponse)
     )
 )]
 async fn preview_frame(State(state): State<AppState>) -> Response {
@@ -1061,7 +1061,7 @@ async fn preview_frame(State(state): State<AppState>) -> Response {
         return preview_response(
             StatusCode::CONFLICT,
             ErrorResponse {
-                error: "Preview requires HDMI playback with screen sync running.".into(),
+                error: "Preview requires HDMI or Live TV playback with screen sync running.".into(),
             },
         );
     }
@@ -1076,7 +1076,7 @@ async fn preview_frame(State(state): State<AppState>) -> Response {
     }
 }
 
-/// Publish small HDMI thumbnails while a preview subscriber is connected.
+/// Publish small video thumbnails while a preview subscriber is connected.
 #[utoipa::path(get, path = "/api/preview/events", tag = "LG Hue Sync",
     responses((status = 200, description = "Server-sent preview thumbnails", content_type = "text/event-stream")))]
 async fn preview_events(State(state): State<AppState>) -> impl IntoResponse {
@@ -1102,7 +1102,7 @@ async fn preview_events(State(state): State<AppState>) -> impl IntoResponse {
     responses(
         (status = 200, description = "RGB24 pixels, at most 320 by 180; X-Frame-Width, X-Frame-Height and X-Captured-Unix-Ms headers", body = Vec<u8>, content_type = "application/octet-stream"),
         (status = 202, description = "Waiting for a captured frame", body = ErrorResponse),
-        (status = 409, description = "HDMI hardware capture is not running", body = ErrorResponse)
+        (status = 409, description = "HDMI or Live TV capture is not running", body = ErrorResponse)
     )
 )]
 async fn stream_frame(State(state): State<AppState>) -> Response {
@@ -1114,7 +1114,8 @@ async fn stream_frame(State(state): State<AppState>) -> Response {
         return preview_response(
             StatusCode::CONFLICT,
             ErrorResponse {
-                error: "Streaming requires HDMI playback with screen sync running.".into(),
+                error: "Streaming requires HDMI or Live TV playback with screen sync running."
+                    .into(),
             },
         );
     }
@@ -1152,7 +1153,7 @@ struct Nv12Query {
     responses(
         (status = 200, description = "Length-prefixed JSON metadata followed by NV12 planes; bounded latest-frame stream", body = Vec<u8>, content_type = "application/x-qsync-nv12"),
         (status = 400, description = "Export rate must be between 1 and 15 FPS"),
-        (status = 409, description = "HDMI capture is not running"),
+        (status = 409, description = "HDMI or Live TV capture is not running"),
         (status = 429, description = "Another NV12 receiver owns the stream"),
         (status = 501, description = "Current capture backend does not export NV12")
     )
@@ -1178,7 +1179,7 @@ async fn nv12_stream(State(state): State<AppState>, Query(query): Query<Nv12Quer
     {
         return (
             StatusCode::CONFLICT,
-            "HDMI hardware capture is not running.",
+            "HDMI or Live TV capture is not running.",
         )
             .into_response();
     }

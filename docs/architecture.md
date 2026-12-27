@@ -148,8 +148,8 @@ inside that enclosure are not additional sampled pixels. Edge clipping can reduc
 ## Native API references
 
 Foreground source policy and user intent are separate. `CaptureSourcePolicy`
-auto-pauses known non-HDMI apps/Home, releases capture/output sessions, and
-resumes on HDMI only when the policy caused the pause. Manual Stop cancels that
+pauses capture and releases output sessions on Home and other unsupported apps.
+HDMI and Live TV resume automatically only after a source pause. Manual Stop cancels that
 resume; failed observations retain the last known compatibility. The dashboard's
 `unsupported_source` state is a policy decision, not DRM detection.
 All Luna observations share `src/luna.rs`, with a 1.5-second deadline, 64 KiB

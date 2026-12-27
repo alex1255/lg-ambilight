@@ -5,6 +5,7 @@ const FOREGROUND_URI: &str = "luna://com.webos.applicationManager/getForegroundA
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CaptureSource {
     Hdmi,
+    LiveTv,
     Unsupported,
     Unknown,
 }
@@ -13,6 +14,7 @@ impl CaptureSource {
     pub fn label(self) -> &'static str {
         match self {
             Self::Hdmi => "HDMI",
+            Self::LiveTv => "Live TV",
             Self::Unsupported => "Unsupported",
             Self::Unknown => "Unknown",
         }
@@ -20,7 +22,7 @@ impl CaptureSource {
 
     pub fn compatible(self) -> Option<bool> {
         match self {
-            Self::Hdmi => Some(true),
+            Self::Hdmi | Self::LiveTv => Some(true),
             Self::Unsupported => Some(false),
             Self::Unknown => None,
         }
@@ -45,6 +47,7 @@ pub(crate) fn parse_source(value: &Value) -> CaptureSource {
         | "com.webos.app.hdmi2"
         | "com.webos.app.hdmi3"
         | "com.webos.app.hdmi4" => CaptureSource::Hdmi,
+        "com.webos.app.livetv" => CaptureSource::LiveTv,
         _ => CaptureSource::Unsupported,
     }
 }
@@ -64,7 +67,7 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn foreground_identity_classifies_only_exact_hdmi_ids_and_preserves_unknowns() {
+    fn foreground_identity_accepts_hdmi_and_live_tv_and_preserves_unknowns() {
         for id in [
             "com.webos.app.hdmi1",
             "com.webos.app.hdmi2",
@@ -77,12 +80,17 @@ mod tests {
             assert_eq!(source.compatible(), Some(true));
             assert_eq!(source.label(), "HDMI");
         }
+        let tuner = parse_source(&json!({"returnValue":true,"appId":"com.webos.app.livetv"}));
+        assert_eq!(tuner, CaptureSource::LiveTv);
+        assert_eq!(tuner.compatible(), Some(true));
+        assert_eq!(tuner.label(), "Live TV");
         for id in [
             "netflix",
             "com.webos.app.netflix",
             "com.webos.app.home",
             "com.webos.app.browser",
-            "com.webos.app.livetv",
+            "com.webos.app.livetv.extra",
+            "com.webos.app.livetv2",
             "com.webos.app.hdmi5",
             "com.webos.app.hdmi1.extra",
         ] {

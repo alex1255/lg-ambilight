@@ -60,14 +60,14 @@ The dashboard's `/capture-patterns` page shows nominal SDR patches. Load it in t
 
 ## Compatible inputs and automatic pause
 
-The supported capture policy is HDMI-only. Persistent Luna subscriptions observe
+The capture policy supports HDMI and the built-in Live TV tuner. Persistent Luna subscriptions observe
 `getForegroundAppInfo`, `tvpower/power/getPowerState` and `videooutput/getStatus`.
-Known HDMI app IDs 1–4 permit capture; built-in apps (including Netflix) and Home
+HDMI inputs 1–4 and the exact app ID `com.webos.app.livetv` permit capture.
+Other built-in apps (including Netflix) and Home
 release capture/output sessions and report `pipeline_state: unsupported_source`.
-The dashboard explains that it is waiting for HDMI rather than retrying the
-unsupported input indefinitely. Returning to HDMI retries capture automatically
+The dashboard waits for HDMI or Live TV. Returning to either source resumes capture
 only when the input policy paused it. Manual Stop stays stopped across input
-changes; Start on an unsupported input arms the next compatible HDMI transition.
+changes; Start on an unsupported input arms the next compatible source transition.
 Restart does not attempt capture while the foreground source is unsupported.
 
 An unsuccessful source query preserves the last known policy. App identity is

@@ -1,8 +1,9 @@
 # LG Ambilight: WLED extension
 
 This checkout extends upstream `adeze/lg-hue-sync` 1.5.1 with direct WLED DDP
-output and a German TV/browser interface. The upstream capture, HDMI source
-policy, power handling and colour sampler remain the basis. This variant has its own WLED settings and uses the upstream capture backend.
+output and a German TV/browser interface. The daemon captures HDMI and Live TV using the same webOS video interface.
+The built-in tuner is identified by the foreground app ID `com.webos.app.livetv`.
+Home and other known apps pause capture until a supported source returns.
 
 The interface is served on port 8088. The installed webOS launcher is named
 **LG Ambilight**. The systemd service remains `lg-hue-sync`; the Homebrew boot
